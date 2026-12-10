@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block body %}
+{% set sidebar = True %}
+
+<div class="app-layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">🏠</div>
+      <div>
+        <div class="sidebar-brand">Hostelite
+          <small>Admin Panel</small>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+
+      <a href="{{ url_for('dashboard') }}" class="nav-item active">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+
+      <a href="{{ url_for('rooms') }}" class="nav-item">
+        <span class="nav-icon">🚪</span> Rooms
+      </a>
+
+      <a href="{{ url_for('students') }}" class="nav-item">
+        <span class="nav-icon">👨‍🎓</span> Students
+      </a>
+
+      <div class="nav-section-label">Management</div>
+
+      <a href="{{ url_for('complaints') }}" class="nav-item">
+        <span class="nav-icon">⚠️</span> Complaints
+      </a>
+
+      <a href="{{ url_for('payments') }}" class="nav-item">
+        <span class="nav-icon">💰</span> Payments
+      </a>
+
+      <a href="{{ url_for('notices') }}" class="nav-item">
+        <span class="nav-icon">📢</span> Notices
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">
+          {{ session.get('username', 'A')[0].upper() }}
+        </div>
+        <div>
+          <div class="user-name">
+            {{ session.get('username', 'Admin') }}
+          </div>
+          <div class="user-role">Administrator</div>
+        </div>
+      </div>
+
+      <a href="{{ url_for('logout') }}" class="nav-item" style="color: rgba(255,100,100,0.85);">
+        <span class="nav-icon">🚪</span> Logout
+      </a>
+    </div>
+  </aside>
+
+  <div class="main-content">
+
+    <div class="topbar">
+      <div class="topbar-title">Dashboard Overview</div>
+      <div class="topbar-right">
+        <div class="topbar-user">
+          👋 Hello, <strong>{{ session.get('username', 'Admin') }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="alerts-container" style="padding: 1rem 2rem 0;">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <div class="page-content">
+
+      <div class="stats-grid">
+
+        <div class="stat-card blue">
+          <div class="stat-icon blue">👨‍🎓</div>
+          <div class="stat-info">
+            <div class="stat-label">Total Students</div>
+            <div class="stat-value">{{ total_students }}</div>
+          </div>
+        </div>
+
+        <div class="stat-card green">
+          <div class="stat-icon green">🚪</div>
+          <div class="stat-info">
+            <div class="stat-label">Available Rooms</div>
+            <div class="stat-value">{{ available_rooms }}</div>
+          </div>
+        </div>
+
+        <div class="stat-card orange">
+          <div class="stat-icon orange">⚠️</div>
+          <div class="stat-info">
+            <div class="stat-label">Pending Complaints</div>
+            <div class="stat-value">{{ pending_complaints }}</div>
+          </div>
+        </div>
+
+        <div class="stat-card red">
+          <div class="stat-icon red">💰</div>
+          <div class="stat-info">
+            <div class="stat-label">Fees Due</div>
+            <div class="stat-value">{{ fees_due }}</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📢 Recent Notices</div>
+          <a href="{{ url_for('notices') }}" class="btn btn-secondary btn-sm">View All</a>
+        </div>
+
+        <div class="card-body">
+          {% if recent_notices %}
+            <div class="notice-list">
+              {% for notice in recent_notices %}
+                <div class="notice-item">
+                  <div class="notice-title">{{ notice.title }}</div>
+                  <div class="notice-content">
+                    {{ notice.content[:120] }}
+                    {% if notice.content|length > 120 %}…{% endif %}
+                  </div>
+                  <div class="notice-date">📅 {{ notice.date }}</div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-state">
+              <div class="empty-state-icon">📢</div>
+              <div class="empty-state-text">
+                No notices yet.
+                <a href="{{ url_for('notices') }}" style="color:var(--primary)">Post one</a>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}

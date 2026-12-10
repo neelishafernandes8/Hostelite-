@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}Payments{% endblock %}
+{% block body %}
+{% set sidebar = True %}
+
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <div class="sidebar-header">
+      <div class="sidebar-logo">🏠</div>
+      <div class="sidebar-brand">
+        Hostelite
+        <small>{{ 'Admin Panel' if session.get('role') == 'admin' else 'Student Portal' }}</small>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">
+        {{ 'Main' if session.get('role') == 'admin' else 'My Portal' }}
+      </div>
+
+      <a href="{{ url_for('dashboard') }}" class="nav-item">📊 Dashboard</a>
+      <a href="{{ url_for('rooms') }}" class="nav-item">🚪 Rooms</a>
+
+      {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('students') }}" class="nav-item">👨‍🎓 Students</a>
+        <div class="nav-section-label">Management</div>
+      {% endif %}
+
+      <a href="{{ url_for('complaints') }}" class="nav-item">⚠️ Complaints</a>
+      <a href="{{ url_for('payments') }}" class="nav-item active">💰 Payments</a>
+      <a href="{{ url_for('notices') }}" class="nav-item">📢 Notices</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">
+          {{ session.get('username', 'G')[0].upper() }}
+        </div>
+        <div>
+          <div class="user-name">{{ session.get('username', 'Guest') }}</div>
+          <div class="user-role">
+            {{ 'Administrator' if session.get('role') == 'admin' else 'Student' }}
+          </div>
+        </div>
+      </div>
+
+      <a href="{{ url_for('logout') }}" class="nav-item">🚪 Logout</a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+
+    <div class="topbar">
+      <div class="topbar-title">Payments</div>
+
+      {% if session.get('role') == 'admin' %}
+        <button onclick="openModal('add-payment-modal')" class="btn btn-primary btn-sm">
+          + Add Record
+        </button>
+      {% endif %}
+    </div>
+
+    <!-- Flash Messages -->
+    <div class="alerts-container" style="padding: 1rem 2rem 0;">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <div class="page-content">
+
+      <!-- Header -->
+      <div class="page-header">
+        <div>
+          <div class="page-header-title">
+            💰 {{ 'All Payments' if session.get('role') == 'admin' else 'My Payment Records' }}
+          </div>
+          <div class="page-header-subtitle">
+            {{ payments|length if payments else 0 }} record(s)
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="card">
+
+        {% if payments %}
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Student</th>
+                <th>Amount</th>
+                <th>Month</th>
+                <th>Status</th>
+                {% if session.get('role') == 'admin' %}
+                  <th>Actions</th>
+                {% endif %}
+              </tr>
+            </thead>
+
+            <tbody>
+              {% for p in payments %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ p.student_name or '—' }}</strong></td>
+                <td>₹{{ "%.0f"|format(p.amount or 0) }}</td>
+                <td>{{ p.month or '—' }}</td>
+
+                <td>
+                  <span class="badge {% if p.status == 'Paid' %}badge-success{% else %}badge-danger{% endif %}">
+                    {{ p.status or 'Unpaid' }}
+                  </span>
+                </td>
+
+                {% if session.get('role') == 'admin' %}
+                <td>
+                  <a href="{{ url_for('toggle_payment', payment_id=p.id) }}"
+                     class="btn btn-{% if p.status == 'Unpaid' %}success{% else %}warning{% endif %} btn-sm">
+                    Mark {{ 'Paid' if p.status == 'Unpaid' else 'Unpaid' }}
+                  </a>
+                </td>
+                {% endif %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        {% else %}
+        <div class="card-body">
+          <div class="empty-state">
+            <div>💰</div>
+            <div>No payment records yet.</div>
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+{% if session.get('role') == 'admin' %}
+<div class="modal-overlay" id="add-payment-modal">
+  <div class="modal">
+
+    <div class="modal-header">
+      <div class="modal-title">Add Payment Record</div>
+      <button onclick="closeModal('add-payment-modal')">✕</button>
+    </div>
+
+    <form action="{{ url_for('payments') }}" method="POST">
+      <div class="modal-body">
+
+        <select name="student_name" required>
+          <option value="">— Select Student —</option>
+          {% for s in students or [] %}
+          <option value="{{ s.name }}">{{ s.name }}</option>
+          {% endfor %}
+        </select>
+
+        <input type="number" name="amount" value="5000" min="0" required />
+        <input type="text" name="month" placeholder="e.g. January 2025" />
+
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" onclick="closeModal('add-payment-modal')">Cancel</button>
+        <button type="submit">Add Record</button>
+      </div>
+    </form>
+
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

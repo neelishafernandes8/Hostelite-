@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block body %}
+<div class="auth-container">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🏠</div>
+      <div class="auth-logo-text">Hostelite</div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}" style="margin-bottom:1rem;">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <h2 class="auth-title">Create an account</h2>
+    <p class="auth-subtitle">Join Hostelite to manage your hostel experience</p>
+
+    <form action="{{ url_for('register') }}" method="POST">
+
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" name="username" class="form-control"
+               placeholder="Choose a username" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" name="email" class="form-control"
+               placeholder="your@email.com" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control"
+               placeholder="Create a password" required />
+      </div>
+
+      <!-- 🔥 IMPORTANT: Hidden role (student only) -->
+      <input type="hidden" name="role" value="student" />
+
+      <button type="submit" class="btn btn-primary btn-full" style="margin-top:0.5rem;">
+        Create Account
+      </button>
+    </form>
+
+    <div class="auth-footer" style="margin-top:1.25rem;">
+      Already have an account? 
+      <a href="{{ url_for('login') }}">Login here</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

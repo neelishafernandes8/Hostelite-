@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block body %}
+{% set sidebar = True %}
+
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">🏠</div>
+      <div>
+        <div class="sidebar-brand">
+          Hostelite
+          <small>Student Portal</small>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">My Portal</div>
+
+      <a href="{{ url_for('dashboard') }}" class="nav-item active">🏠 Dashboard</a>
+      <a href="{{ url_for('rooms') }}" class="nav-item">🚪 Rooms</a>
+      <a href="{{ url_for('complaints') }}" class="nav-item">⚠️ My Complaints</a>
+      <a href="{{ url_for('payments') }}" class="nav-item">💰 My Payments</a>
+      <a href="{{ url_for('notices') }}" class="nav-item">📢 Notices</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">
+          {{ session.get('username', 'G')[0].upper() }}
+        </div>
+        <div>
+          <div class="user-name">{{ session.get('username', 'Guest') }}</div>
+          <div class="user-role">Student</div>
+        </div>
+      </div>
+
+      <a href="{{ url_for('logout') }}" class="nav-item">🚪 Logout</a>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <div class="topbar">
+      <div class="topbar-title">My Dashboard</div>
+      <div>👋 Hello, <strong>{{ session.get('username') }}</strong></div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="alerts-container" style="padding: 1rem 2rem 0;">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <div class="page-content">
+
+      <!-- STATS -->
+      {% if student %}
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="stat-icon">🚪</div>
+          <div>
+            <div>My Room</div>
+            <strong>{{ student.room_no or 'N/A' }}</strong>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+          <div>
+            <div>Fee Status</div>
+            <strong>{{ student.fees_status }}</strong>
+          </div>
+        </div>
+
+        <div class="stat-card orange">
+          <div class="stat-icon">⚠️</div>
+          <div>
+            <div>My Complaints</div>
+            <strong>{{ my_complaints|length }}</strong>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- GRID -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-top:20px;">
+
+        <!-- COMPLAINT SECTION -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚠️ Submit Complaint</div>
+          </div>
+
+          <div class="card-body">
+            <form action="{{ url_for('complaints') }}" method="POST">
+              <textarea name="complaint" class="form-control"
+                placeholder="Describe your issue..." required></textarea>
+
+              <button type="submit" class="btn btn-warning" style="margin-top:10px;">
+                Submit
+              </button>
+            </form>
+          </div>
+
+          <!-- SHOW COMPLAINTS -->
+          {% if my_complaints %}
+          <div class="card-body">
+            <h4>My Complaints</h4>
+            {% for c in my_complaints %}
+              <div style="margin-bottom:10px;">
+                <strong>{{ c.complaint }}</strong><br>
+                <small>Status: {{ c.status }} | {{ c.created_at }}</small>
+              </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- NOTICE SECTION -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📢 Notices</div>
+          </div>
+
+          <div class="card-body">
+            {% if notices %}
+              {% for notice in notices %}
+                <div style="margin-bottom:15px;">
+                  <strong>{{ notice.title }}</strong>
+                  <p>{{ notice.content }}</p>
+                  <small>📅 {{ notice.date }}</small>
+                </div>
+              {% endfor %}
+            {% else %}
+              <p>No notices available.</p>
+            {% endif %}
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}
